@@ -1220,6 +1220,12 @@ function hud(){
  ctx.restore();
  if(mode==='pause'){R(0,0,W,H,'#000a');const cy=VIEW.top+VIEW.h/2;text('PAUSED',W/2,cy-10,40,'#ffd785','center');text('Press P / Enter / START to resume',W/2,cy+30,14,'#cde','center')}
 }
+// what is glowing right now, for the movie lighting (look.js)
+const EGLOW={wave:'#ffcf4a',venom:'#9dff4a',flask:'#9dff4a',acid:'#8aff3a',feather:'#62eac8',shock:'#c8ff6a'};
+function sunLights(){const out=[],add=(x,y,r,a,c)=>{const X=x-camX;if(X>-r&&X<W+r)out.push({x:X,y,r,a,c})};
+ for(const b of pbul)add(b.x,b.y,95,.6,b.k==='f'?'#ff9a40':b.c||'#ffe08a');
+ for(const b of ebul)if(b.k!=='arrow'&&b.k!=='bolt'&&b.k!=='shell'&&b.k!=='siegestone')add(b.x,b.y,95,.55,b.color||EGLOW[b.k]||'#ff8a3a');
+ for(const f of fx)if(f.k==='boom')add(f.x,f.y,190*(f.s||1),1-f.t/f.max,'#ffa04a');return out}
 function draw(){ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
  drawBackground();drawCinematicAtmosphere();ctx.save();ctx.translate(-camX,0);
  drawDecor();drawWaterBack();drawSolids();drawLab();drawLadders();drawPlatforms();drawBridge();if(stageNum===1)drawGate();drawBossSignature();
@@ -1228,8 +1234,9 @@ function draw(){ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake
  for(const e of enemies)if(e.type!=='cannon'&&e.type!=='bcannon')drawEnemy(e);
  for(const p of players){drawPlayer(p);drawStrike(p);}
  drawBullets();drawFx();drawWaterFront();ctx.restore();drawForeground();
+ ctx.restore();SunLook.apply(ctx,cv,W,H,'s'+stageNum,sunLights(),camX);
  if(flash>0){ctx.fillStyle=`rgba(255,240,200,${flash})`;ctx.fillRect(0,0,W,H)}
- ctx.restore();if((mode==='play'||mode==='pause'||mode==='over'||mode==='win')&&!matchMedia('(orientation: portrait)').matches)hud()}
+if((mode==='play'||mode==='pause'||mode==='over'||mode==='win')&&!matchMedia('(orientation: portrait)').matches)hud()}
 function drawTitleScene(){camX=(time*40)%6000;drawBackground();ctx.save();ctx.translate(-camX,0);drawDecor();drawWaterBack();drawSolids();drawLadders();drawPlatforms();drawBridge();drawWaterFront();ctx.restore();drawForeground();ctx.fillStyle='#0008';ctx.fillRect(0,0,W,H)}
 
 // ----------------------------------------------------------- CUTSCENES
@@ -1342,6 +1349,7 @@ $('fsBtn').onclick=()=>{const f=$('shell');const active=document.fullscreenEleme
 
 // Always full screen: handled by play-lock.js (hold the round X to exit), so the old toolbar button stays hidden.
 $('fsBtn').style.display='none';
+SunLook.button($('soundBtn'),'',true);
 
 // ----------------------------------------------------------- LOOP
 let last=0;
